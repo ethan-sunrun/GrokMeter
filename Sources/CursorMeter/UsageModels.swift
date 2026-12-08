@@ -292,9 +292,23 @@ struct UsageDisplayData: Sendable {
         }
         if isPercentOnly { return "" }
         if isCreditBased {
+            if let paced = menuBarPacingAllowanceText { return paced }
             return Self.formatCompactUSD(planLimitCents ?? 0)
         }
         return "\(requestsLimit)"
+    }
+
+    /// Workday-paced cap through end of today (Central), when cycle bounds and limit exist.
+    var menuBarPacingAllowanceCents: Int? {
+        guard isCreditBased, let limit = planLimitCents, limit > 0,
+              let start = cycleStartDate, let end = resetDate else { return nil }
+        return WorkdaySpendPacing.allowanceCentsThroughEndOfToday(
+            monthlyLimitCents: limit, cycleStart: start, cycleEnd: end)
+    }
+
+    var menuBarPacingAllowanceText: String? {
+        guard let cents = menuBarPacingAllowanceCents else { return nil }
+        return Self.formatCompactUSD(cents)
     }
 
     var usageLabel: String {
