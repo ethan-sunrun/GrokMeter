@@ -116,6 +116,19 @@ final class SharedUsageController {
         mode = provider == nil ? .disabled : .checking
     }
 
+    /// Token-based team billing is surfaced on cursor.com (`usage-summary`,
+    /// `get-hard-limit`). The Grok shared-weekly meter uses other RPCs and
+    /// hides the legacy display when mis-detected.
+    func preferLegacyTokenEnterpriseMeter() {
+        guard provider != nil else { return }
+        owner = nil
+        plan = nil
+        snapshot = nil
+        detectionError = nil
+        lastCompleteSuccessAt = nil
+        mode = .legacy
+    }
+
     func acceptPlan(_ result: Result<CursorPlanInfoResponse, Error>, owner: SharedUsageOwner?,
                     personalScope: Bool?, previouslyShared: Bool = false) {
         guard provider != nil else { return }

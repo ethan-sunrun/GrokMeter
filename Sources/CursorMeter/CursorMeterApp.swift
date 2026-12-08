@@ -316,15 +316,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         let mode = viewModel.effectiveMenuBarDisplayMode
         switch mode {
         case 2:
-            return CircularProgressIcon.menuBarImageWithPercent(percent: data.percentUsed)
+            return CircularProgressIcon.menuBarPercentTextOnly(percent: data.percentUsed)
         case 1:
-            return CircularProgressIcon.menuBarImageWithText(
-                percent: data.percentUsed,
+            return CircularProgressIcon.menuBarTextStacked(
                 usedText: data.menuBarUsedText,
                 limitText: data.menuBarLimitText
             )
         default:
-            return CircularProgressIcon.menuBarImage(percent: data.percentUsed)
+            return CircularProgressIcon.menuBarTextSingleLine(
+                usedText: data.menuBarUsedText,
+                limitText: data.menuBarLimitText
+            )
         }
     }
 

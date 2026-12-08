@@ -1106,7 +1106,15 @@ final class UsageViewModel {
 
         authenticatedUserInfo = freshProfile
             ?? (retainedProfile?.credentialDigest == credentialDigest ? retainedProfile?.profile : nil)
-        if let planRes {
+        let usesEnterpriseTokenBilling = summary.map {
+            $0.individualUsage?.plan == nil && $0.individualUsage?.overall != nil
+        } ?? false
+        if usesEnterpriseTokenBilling {
+            sharedUsage.preferLegacyTokenEnterpriseMeter()
+            sharedActivity.reset()
+            if sharedEffectScope != nil { resetSharedUsageEffects() }
+        }
+        if let planRes, !usesEnterpriseTokenBilling {
             let membership = summary?.membershipType?.lowercased()
             let personalScope = membership.map {
                 ["free", "hobby", "pro", "pro_plus", "proplus", "ultra", "student",

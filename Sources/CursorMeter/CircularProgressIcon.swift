@@ -196,6 +196,72 @@ enum CircularProgressIcon {
         return image
     }
 
+    /// Single-line spend text for the menu bar (no chart).
+    static func menuBarTextSingleLine(usedText: String, limitText: String) -> NSImage {
+        let line = limitText.isEmpty ? usedText : "\(usedText)/\(limitText)"
+        let font = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .medium)
+        let attributed = NSAttributedString(string: line, attributes: [
+            .font: font, .foregroundColor: NSColor.labelColor,
+        ])
+        let textSize = attributed.size()
+        let padding: CGFloat = 2
+        let size = NSSize(width: textSize.width + padding * 2, height: 22)
+        let image = NSImage(size: size, flipped: false) { _ in
+            attributed.draw(at: NSPoint(x: padding, y: (size.height - textSize.height) / 2))
+            return true
+        }
+        image.isTemplate = false
+        return image
+    }
+
+    /// Two-line used/limit text for the menu bar (no chart).
+    static func menuBarTextStacked(usedText: String, limitText: String) -> NSImage {
+        let font = NSFont.monospacedDigitSystemFont(ofSize: 8, weight: .medium)
+        let textColor = NSColor.labelColor
+        let usedStr = NSAttributedString(string: usedText, attributes: [.font: font, .foregroundColor: textColor])
+        let limitStr = NSAttributedString(string: limitText, attributes: [.font: font, .foregroundColor: textColor])
+        let usedSize = usedStr.size()
+        let limitSize = limitStr.size()
+        let textWidth = max(usedSize.width, limitSize.width)
+        let lineHeight: CGFloat = 1
+        let textBlockHeight = usedSize.height + lineHeight + limitSize.height
+        let totalHeight: CGFloat = 22
+        let size = NSSize(width: textWidth + 2, height: totalHeight)
+        let image = NSImage(size: size, flipped: false) { rect in
+            guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
+            let textY = (totalHeight - textBlockHeight) / 2
+            limitStr.draw(at: NSPoint(x: (textWidth - limitSize.width) / 2 + 1, y: textY))
+            let lineY = textY + limitSize.height + lineHeight / 2
+            ctx.setStrokeColor(NSColor.labelColor.withAlphaComponent(0.6).cgColor)
+            ctx.setLineWidth(1)
+            ctx.move(to: CGPoint(x: 1, y: lineY))
+            ctx.addLine(to: CGPoint(x: textWidth + 1, y: lineY))
+            ctx.strokePath()
+            usedStr.draw(at: NSPoint(
+                x: (textWidth - usedSize.width) / 2 + 1,
+                y: textY + limitSize.height + lineHeight))
+            return true
+        }
+        image.isTemplate = false
+        return image
+    }
+
+    /// Percent text only for the menu bar (no chart).
+    static func menuBarPercentTextOnly(percent: Double) -> NSImage {
+        let font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .medium)
+        let attributed = NSAttributedString(
+            string: "\(Int(percent.rounded()))%",
+            attributes: [.font: font, .foregroundColor: NSColor.labelColor])
+        let textSize = attributed.size()
+        let size = NSSize(width: textSize.width + 4, height: 22)
+        let image = NSImage(size: size, flipped: false) { _ in
+            attributed.draw(at: NSPoint(x: 2, y: (size.height - textSize.height) / 2))
+            return true
+        }
+        image.isTemplate = false
+        return image
+    }
+
     /// "Grok Meter" text icon for idle/not-logged-in state
     static func idleImage() -> NSImage {
         let topFont = NSFont.systemFont(ofSize: 8, weight: .semibold)
