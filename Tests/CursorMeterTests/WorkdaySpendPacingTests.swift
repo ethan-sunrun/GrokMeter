@@ -25,7 +25,10 @@ final class WorkdaySpendPacingTests: XCTestCase {
             calendar: calendar
         )
         XCTAssertEqual(total, 21)
-        XCTAssertEqual(allowance, 40_000 / total)
+        var rounded = Decimal()
+        var fraction = Decimal(40_000) / Decimal(total)
+        NSDecimalRound(&rounded, &fraction, 0, .plain)
+        XCTAssertEqual(allowance, NSDecimalNumber(decimal: rounded).intValue)
     }
 
     func testWeekendDoesNotIncreaseAllowancePastFriday() throws {
