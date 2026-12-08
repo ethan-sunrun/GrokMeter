@@ -19,12 +19,12 @@ final class WorkdaySpendPacingTests: XCTestCase {
             now: now,
             timeZone: calendar.timeZone
         )
-        let total = WorkdaySpendPacing.countWeekdays(
+        let total = WorkdaySpendPacing.countWorkdays(
             from: calendar.startOfDay(for: cycleStart),
             through: calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: cycleEnd))!,
             calendar: calendar
         )
-        XCTAssertEqual(total, 23)
+        XCTAssertEqual(total, 21)
         XCTAssertEqual(allowance, 40_000 / total)
     }
 
@@ -48,6 +48,10 @@ final class WorkdaySpendPacingTests: XCTestCase {
             timeZone: calendar.timeZone
         )
         XCTAssertEqual(fridayAllowance, sundayAllowance)
+    }
+
+    func testChristmasEve2026IsNotAWorkday() throws {
+        XCTAssertFalse(WorkdaySpendPacing.isWorkday(try date("2026-12-24"), calendar: calendar))
     }
 
     private func date(_ text: String) throws -> Date {

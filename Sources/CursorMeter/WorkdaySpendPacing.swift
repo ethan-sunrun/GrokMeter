@@ -1,6 +1,6 @@
 import Foundation
 
-/// Even-split monthly cap across Mon–Fri workdays in the billing cycle.
+/// Even-split monthly cap across Sunrun workdays (Mon–Fri minus company holidays).
 enum WorkdaySpendPacing {
     private static let centralTimeZone = TimeZone(identifier: "America/Chicago")!
 
@@ -27,8 +27,8 @@ enum WorkdaySpendPacing {
         guard today >= cycleFirstDay else { return 0 }
         let throughDay = min(today, lastCycleDay)
 
-        let totalWorkdays = countWeekdays(from: cycleFirstDay, through: lastCycleDay, calendar: calendar)
-        let elapsedWorkdays = countWeekdays(from: cycleFirstDay, through: throughDay, calendar: calendar)
+        let totalWorkdays = countWorkdays(from: cycleFirstDay, through: lastCycleDay, calendar: calendar)
+        let elapsedWorkdays = countWorkdays(from: cycleFirstDay, through: throughDay, calendar: calendar)
         guard totalWorkdays > 0, elapsedWorkdays >= 0 else { return nil }
 
         let allowance = (Decimal(monthlyLimitCents) * Decimal(elapsedWorkdays)) / Decimal(totalWorkdays)
@@ -38,18 +38,23 @@ enum WorkdaySpendPacing {
         return NSDecimalNumber(decimal: rounded).intValue
     }
 
-    static func countWeekdays(from start: Date, through end: Date, calendar: Calendar) -> Int {
+    static func countWorkdays(from start: Date, through end: Date, calendar: Calendar) -> Int {
         guard start <= end else { return 0 }
         var count = 0
         var day = start
         while day <= end {
-            let weekday = calendar.component(.weekday, from: day)
-            if (2...6).contains(weekday) {
+            if isWorkday(day, calendar: calendar) {
                 count += 1
             }
             guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
             day = next
         }
         return count
+    }
+
+    static func isWorkday(_ day: Date, calendar: Calendar) -> Bool {
+        let weekday = calendar.component(.weekday, from: day)
+        guard (2...6).contains(weekday) else { return false }
+        return !SunrunCompanyHolidayCalendar.isCompanyHoliday(day, calendar: calendar)
     }
 }

@@ -257,7 +257,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         let text = shared?.tooltip ?? viewModel.splitPresentation?.tooltip ?? viewModel.usageData?.usageText ?? "GrokMeter"
         if let data = viewModel.usageData, let paced = data.menuBarPacingAllowanceText, data.isCreditBased {
             let used = data.menuBarUsedText
-            button.toolTip = "\(used) used this cycle · \(paced) workday-paced budget through today (Central)"
+            button.toolTip = """
+            \(used) used this cycle · \(paced) paced through today (Central workdays, Sunrun company holidays excluded)
+            """
         } else {
             button.toolTip = text
         }
